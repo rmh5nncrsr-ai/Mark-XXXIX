@@ -69,8 +69,19 @@ def _get_api_key() -> str:
     return key
 
 
+import platform
+
+
 def _get_os() -> str:
-    return _load_config().get("os_system", "windows").lower()
+    os_name = _load_config().get("os_system", "").lower().strip()
+    if os_name in {"windows", "mac", "linux"}:
+        return os_name
+    system_name = platform.system()
+    if system_name == "Darwin":
+        return "mac"
+    if system_name == "Windows":
+        return "windows"
+    return "linux"
 
 _LIVE_MODEL         = "models/gemini-2.5-flash-native-audio-preview-12-2025"
 _CHANNELS           = 1

@@ -1,0 +1,2 @@
+pyobjc
+pyobjc-framework-Quartz

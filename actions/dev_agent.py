@@ -265,11 +265,18 @@ def _install_dependencies(dependencies: list[str], project_dir: Path) -> str:
         return f"Install error (non-fatal): {e}"
 
 def _open_vscode(project_dir: Path) -> bool:
+    import platform
+    os_name = platform.system()
     vscode_candidates = [
         "code",
-        rf"C:\Users\{Path.home().name}\AppData\Local\Programs\Microsoft VS Code\bin\code.cmd",
-        r"C:\Program Files\Microsoft VS Code\bin\code.cmd",
     ]
+    if os_name == "Windows":
+        vscode_candidates.extend([
+            rf"C:\Users\{Path.home().name}\AppData\Local\Programs\Microsoft VS Code\bin\code.cmd",
+            r"C:\Program Files\Microsoft VS Code\bin\code.cmd",
+        ])
+    elif os_name == "Darwin":
+        vscode_candidates.append("/Applications/Visual Studio Code.app/Contents/Resources/app/bin/code")
     for cmd in vscode_candidates:
         try:
             subprocess.Popen(

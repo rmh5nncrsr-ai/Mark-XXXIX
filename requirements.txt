@@ -12,9 +12,8 @@ pygetwindow
 opencv-python
 numpy
 mss
-Pillow
 psutil
 send2trash
 youtube-transcript-api
 python-pptx
-pyqt6
+PyQt6

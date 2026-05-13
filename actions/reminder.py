@@ -1,5 +1,6 @@
 import json
 import os
+import platform
 import shutil
 import subprocess
 import sys
@@ -17,9 +18,17 @@ def _get_os() -> str:
         cfg = json.loads(
             (_base_dir() / "config" / "api_keys.json").read_text(encoding="utf-8")
         )
-        return cfg.get("os_system", "windows").lower()
+        os_name = cfg.get("os_system", "").lower().strip()
+        if os_name in {"windows", "mac", "linux"}:
+            return os_name
     except Exception:
+        pass
+    system_name = platform.system()
+    if system_name == "Darwin":
+        return "mac"
+    if system_name == "Windows":
         return "windows"
+    return "linux"
 
 
 def _scripts_dir() -> Path:

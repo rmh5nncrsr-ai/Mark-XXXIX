@@ -23,14 +23,25 @@ def _base_dir() -> Path:
         return Path(sys.executable).parent
     return Path(__file__).resolve().parent.parent
 
+import platform
+
+
 def _get_os() -> str:
     try:
         cfg = json.loads(
             (_base_dir() / "config" / "api_keys.json").read_text(encoding="utf-8")
         )
-        return cfg.get("os_system", "windows").lower()
+        os_name = cfg.get("os_system", "").lower().strip()
+        if os_name in {"windows", "mac", "linux"}:
+            return os_name
     except Exception:
+        pass
+    system_name = platform.system()
+    if system_name == "Darwin":
+        return "mac"
+    if system_name == "Windows":
         return "windows"
+    return "linux"
 
 
 def _require_pyautogui():

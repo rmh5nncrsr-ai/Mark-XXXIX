@@ -1,6 +1,7 @@
 #computer_control.py
 import io
 import json
+import platform
 import re
 import string
 import subprocess
@@ -40,7 +41,15 @@ def _load_config() -> dict:
         return {}
 
 def _get_os() -> str:
-    return _load_config().get("os_system", "windows").lower()
+    os_name = _load_config().get("os_system", "").lower().strip()
+    if os_name in {"windows", "mac", "linux"}:
+        return os_name
+    system_name = platform.system()
+    if system_name == "Darwin":
+        return "mac"
+    if system_name == "Windows":
+        return "windows"
+    return "linux"
 
 
 def _get_api_key() -> str:
@@ -150,6 +159,14 @@ def _type(text: str, interval: float = 0.03) -> str:
     return f"Typed: {text[:60]}{'…' if len(text) > 60 else ''}"
 
 
+def _clipboard_paste_hotkey() -> tuple[str, str]:
+    return ("command", "v") if _get_os() == "mac" else ("ctrl", "v")
+
+
+def _clipboard_select_all() -> tuple[str, str]:
+    return ("command", "a") if _get_os() == "mac" else ("ctrl", "a")
+
+
 def _smart_type(text: str, clear_first: bool = True) -> str:
     _require_pyautogui()
     if clear_first:
@@ -159,7 +176,7 @@ def _smart_type(text: str, clear_first: bool = True) -> str:
     if len(text) > 20 and _PYPERCLIP:
         pyperclip.copy(text)
         time.sleep(0.1)
-        pyautogui.hotkey("ctrl", "v")
+        pyautogui.hotkey(*_clipboard_paste_hotkey())
         return f"Smart-typed (clipboard): {text[:60]}{'…' if len(text) > 60 else ''}"
 
     pyautogui.typewrite(text, interval=0.04)
@@ -211,19 +228,31 @@ def _drag(x1: int, y1: int, x2: int, y2: int, duration: float = 0.5) -> str:
 def _clipboard_get() -> str:
     if _PYPERCLIP:
         return pyperclip.paste()
-    _hotkey("ctrl", "c")
+    try:
+        import tkinter as tk
+        root = tk.Tk()
+        root.withdraw()
+        data = root.clipboard_get()
+        root.destroy()
+        return data
+    except Exception:
+        pass
+    _require_pyautogui()
+    copy_hotkey = ("command", "c") if _get_os() == "mac" else ("ctrl", "c")
+    pyautogui.hotkey(*copy_hotkey)
     time.sleep(0.2)
     return "(copied — pyperclip unavailable for read)"
 
 
 def _clipboard_paste(text: str) -> str:
+    _require_pyautogui()
     if _PYPERCLIP:
         pyperclip.copy(text)
         time.sleep(0.1)
-        _require_pyautogui()
-        pyautogui.hotkey("ctrl", "v")
+        pyautogui.hotkey(*_clipboard_paste_hotkey())
         return f"Pasted: {text[:60]}{'…' if len(text) > 60 else ''}"
-    return "pyperclip not available"
+    pyautogui.typewrite(text, interval=0.03)
+    return f"Pasted: {text[:60]}{'…' if len(text) > 60 else ''}"
 
 
 def _screenshot(save_path: str | None = None) -> str:
@@ -236,7 +265,7 @@ def _screenshot(save_path: str | None = None) -> str:
 
 def _clear_field() -> str:
     _require_pyautogui()
-    pyautogui.hotkey("ctrl", "a")
+    pyautogui.hotkey(*_clipboard_select_all())
     time.sleep(0.1)
     pyautogui.press("delete")
     return "Field cleared"

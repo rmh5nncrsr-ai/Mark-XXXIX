@@ -43,12 +43,23 @@ It's not just an assistant — it's an extension of your digital life.
 ```bash
 git clone https://github.com/FatihMakes/Mark-XXXIX.git
 cd Mark-XXXIX
-pip install -r requirements.txt
-playwright install
-python main.py
+python3 -m pip install -r requirements.txt
+python3 -m pip install -r requirements-mac.txt   # macOS only
+python3 -m playwright install
+python3 main.py
 ```
 
-> ⚠️ **Installation Note:** To keep the repository lightweight, some OS-specific dependencies are not bundled in `requirements.txt`. If you run into a `ModuleNotFoundError`, simply install the missing package via `pip install <module_name>` for your specific system.
+Or run the bundled macOS helper script:
+
+```bash
+chmod +x run-mac.sh
+./run-mac.sh
+```
+
+> ⚠️ **Important macOS notes:**
+> - `run-mac.sh` installs mac-specific packages only when it detects macOS.
+> - On macOS you may need to grant Terminal / Python Accessibility permission for `pyautogui` to control the UI.> - **Audio issue fix:** If you get "PortAudio library not found", install it with: `brew install portaudio` (requires Homebrew: `/bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"`)> - The first run will prompt you for your Gemini API key and your OS type. If `config/api_keys.json` is missing, the UI setup overlay will create it.
+> - If you see a missing package error, install the requested package with `python3 -m pip install <package>`.
 
 ---
 
